@@ -1,24 +1,13 @@
-from playwright.sync_api import sync_playwright
+import sys
 import re
 from urllib.parse import urljoin
 
-# Defining emoji pattern to remove emojis from session titles, because they can cause issues with Markdown formatting.
+from playwright.sync_api import sync_playwright
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 URL = "https://warhorn.net/events/rpg-night-utrecht/schedule/agenda"
-EMOJI_PATTERN = re.compile(
-    "["
-    "\U0001F1E6-\U0001F1FF"
-    "\U0001F300-\U0001F5FF"
-    "\U0001F600-\U0001F64F"
-    "\U0001F680-\U0001F6FF"
-    "\U0001F700-\U0001F77F"
-    "\U0001F780-\U0001F7FF"
-    "\U0001F800-\U0001F8FF"
-    "\U0001F900-\U0001F9FF"
-    "\U0001FA00-\U0001FAFF"
-    "\U00002600-\U000026FF"
-    "\U00002700-\U000027BF"
-    "]+"
-)
 
 
 def clean(text):
@@ -175,11 +164,7 @@ def scrape_sessions():
                 if has_title
                 else None
             )
-            display_title = (
-                clean(EMOJI_PATTERN.sub("", title))
-                if title
-                else title
-            )
+            display_title = clean(title) if title else title
             session_url = (
                 urljoin(URL, title_link.get_attribute("href"))
                 if has_title
@@ -401,9 +386,7 @@ def clean_sessions(sessions):
             ).strip()
 
         if session["title"]:
-            session["title"] = clean(
-                EMOJI_PATTERN.sub("", session["title"])
-            )
+            session["title"] = clean(session["title"])
 
     return sessions
 
@@ -450,7 +433,7 @@ def main():
     )
     print()
     print("--- Discord message ---")
-    print(f"# RPG Night Utrecht - {header_date}")
+    print(f"# RPG Night Utrecht - {header_date} 19:00–22:00")
     print("Games for @everyone. All levels of experience welcome. Session full? Join the waitlist or request another session.")
     print()
     sessions_by_location = {}
@@ -479,7 +462,7 @@ def main():
     # -------------------------------------------------------------
 
     print("--- WhatsApp message ---")
-    print(f"*RPG Night Utrecht - {header_date}*")
+    print(f"*RPG NIGHT UTRECHT - {header_date.upper()} 19:00–22:00*")
     print(
         "Games for everyone: all experience levels welcome. Session full? "
         "Join the waitlist or request another session."
@@ -487,7 +470,7 @@ def main():
     print()
 
     for location, location_sessions in sessions_by_location.items():
-        print(f"*📍 {location}*")
+        print(f"*📍 {location.upper()}*")
 
         for session in location_sessions:
             title = session["title"] or "Untitled session"
@@ -509,12 +492,7 @@ def main():
     ]
 
     if available_sessions:
-        print()
-        print("Available session links:")
-        for session in available_sessions:
-            title = session["title"] or "Untitled session"
-            print(f"• {title}: {session['session_url']}")
-
+        print("Sign up here: https://warhorn.net/events/rpg-night-utrecht/schedule/agenda")
 
 if __name__ == "__main__":
     main()
